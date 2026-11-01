@@ -1,0 +1,19 @@
+name: replay-20260930-geo-distance-null-predicate-error
+services:
+  db:
+    image: crate:6.4.5
+    command: ["crate", "-Cdiscovery.type=single-node", "-Cnetwork.host=0.0.0.0", "-Cpsql.enabled=false", "-Ccluster.name=replay-20260930-geo-distance-null-predicate-error"]
+    environment:
+      CRATE_HEAP_SIZE: 512m
+    mem_limit: 1g
+    expose: ["4200"]
+  repro:
+    image: python:3.13-slim-bookworm
+    depends_on: [db]
+    volumes:
+      - .:/case:ro
+      - ./replay_cratedb.py:/replay.py:ro
+    environment:
+      CRATEDB_SQL_URL: http://db:4200/_sql
+      SQL_FILE: ${SQL_FILE:-minimal.sql}
+    command: ["python", "/replay.py"]

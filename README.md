@@ -1,0 +1,33 @@
+# FAMA
+
+FAMA: Autonomous Agents for Feature Combination in DBMS Logic Testing.
+
+## Bug list
+
+| id | DBMS | report trace | status | local replay | image |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | CrateDB | [issue#20105](https://github.com/crate/crate/issues/20105), [issue#20106](https://github.com/crate/crate/issues/20106) | Bug, fixed | [REPORT.md](bugs/cratedb/20260829-boolean-pk-default-true/REPORT.md) | `crate:6.4.3` |
+| 2 | CrateDB | [issue#20107](https://github.com/crate/crate/issues/20107) | Bug, fixed | [REPORT.md](bugs/cratedb/20260831-orderby-infinity-null/REPORT.md) | `crate:6.4.3` |
+| 3 | CrateDB | [issue#20308](https://github.com/crate/crate/issues/20308) | Bug, fixed | [REPORT.md](bugs/cratedb/20260930-geo-distance-null-filter/REPORT.md) | `crate:6.4.5` |
+| 4 | CrateDB | [issue#20309](https://github.com/crate/crate/issues/20309) | Bug, fixed | [REPORT.md](bugs/cratedb/20260930-geo-distance-null-predicate-error/REPORT.md) | `crate:6.4.5` |
+| 5 | CrateDB | [issue#20310](https://github.com/crate/crate/issues/20310) | Bug, fixed | [REPORT.md](bugs/cratedb/20260930-geo-distance-null-range-filter/REPORT.md) | `crate:6.4.5` |
+| 6 | CrateDB | [issue#20336](https://github.com/crate/crate/issues/20336) | Bug, fixed | [REPORT.md](bugs/cratedb/20261007-nan-range-filter-drops-rows/REPORT.md) | `crate:6.4.5` |
+| 7 | CrateDB | [issue#20363](https://github.com/crate/crate/issues/20363) | Not a bug | [REPORT.md](bugs/cratedb/20261007-multirow-insert-silent-drop/REPORT.md) | `crate:6.4.5` |
+| 8 | DuckDB | Unreported | Bug, duplicate of [issue#23933](https://github.com/duckdb/duckdb/issues/23933) | [REPORT.md](bugs/duckdb/20260928-asof-null-order-key-pr24199/REPORT.md) | `duckdb/duckdb:1.5.5` |
+| 9 | DuckDB | [issue#26247](https://github.com/duckdb/duckdb/issues/26247) | Bug, fixed | [REPORT.md](bugs/duckdb/20260929-explain-merge-returning-optimizer-off/REPORT.md) | `duckdb/duckdb:1.5.6` |
+| 10 | DuckDB | [issue#26323](https://github.com/duckdb/duckdb/issues/26323) | Not a bug | [REPORT.md](bugs/duckdb/20261001-recursive-unnest-sibling-zip/REPORT.md) | `duckdb/duckdb:1.5.6` |
+| 11 | MonetDB | Unreported | Bug, duplicate of [issue#7981](https://github.com/MonetDB/MonetDB/issues/7981) | [REPORT.md](bugs/monetdb/20260928-negated-self-comparison/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 12 | MonetDB | Unreported | Bug, duplicate of [issue#7982](https://github.com/MonetDB/MonetDB/issues/7982) | [REPORT.md](bugs/monetdb/20261001-range-current-peer-7982/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 13 | MonetDB | Unreported | Bug, duplicate of [issue#7982](https://github.com/MonetDB/MonetDB/issues/7982) | [REPORT.md](bugs/monetdb/20261001-groups-current-peer-7982/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 14 | MonetDB | [issue#8024](https://github.com/MonetDB/MonetDB/issues/8024) | Bug, fixed | [REPORT.md](bugs/monetdb/20260905-optimizer-calc-or-typeexception/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 15 | MonetDB | [issue#8034](https://github.com/MonetDB/MonetDB/issues/8034) | Bug, fixed | [REPORT.md](bugs/monetdb/20260928-like-concat-orderby-no-resultset/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 16 | MonetDB | [issue#8035](https://github.com/MonetDB/MonetDB/issues/8035) | Bug, fixed | [REPORT.md](bugs/monetdb/20260929-alter-date-timestamp-corruption/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 17 | MonetDB | [issue#8036](https://github.com/MonetDB/MonetDB/issues/8036) | Bug, fixed | [REPORT.md](bugs/monetdb/20260930-alter-type-transaction-insert-loss/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 18 | MonetDB | [issue#8037](https://github.com/MonetDB/MonetDB/issues/8037) | Bug, fixed | [REPORT.md](bugs/monetdb/20260930-alter-varchar-decimal-scale/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 19 | MonetDB | [issue#8038](https://github.com/MonetDB/MonetDB/issues/8038) | Waiting | [REPORT.md](bugs/monetdb/20260930-double-literal-exact-integer/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 20 | MonetDB | [issue#8040](https://github.com/MonetDB/MonetDB/issues/8040) | Bug, fixed | [REPORT.md](bugs/monetdb/20261007-constant-column-3vl-8040/REPORT.md) | `monetdb/monetdb:Dec2025-SP2` |
+| 21 | MonetDB | [issue#8041](https://github.com/MonetDB/MonetDB/issues/8041) | Bug, fixed | [REPORT.md](bugs/monetdb/20261007-not-and-or-where-rows-dropped-8041/REPORT.md) | `monetdb/monetdb:Dec2025-SP2` |
+| 22 | MonetDB | [issue#8042](https://github.com/MonetDB/MonetDB/issues/8042) | Bug, fixed | [REPORT.md](bugs/monetdb/20261007-selflike-not-orderby-no-resultset/REPORT.md) | `monetdb/monetdb:Dec2025-SP3` |
+| 23 | MySQL | Unreported | Bug, duplicate of [issue#117847](https://bugs.mysql.com/bug.php?id=117847) | [REPORT.md](bugs/mysql/20261007-nullif-is-null-inverted/REPORT.md) | `mysql:8.0.45` |
+| 24 | MySQL | Unreported | Bug, duplicate of [MDEV-41347](https://jira.mariadb.org/browse/MDEV-41347) | [REPORT.md](bugs/mysql/20261007-nullsafe-equal-expression-unique-index-loses-rows/REPORT.md) | `mysql:8.0.45` |
+| 25 | MariaDB | Unreported | Bug, duplicate of [MDEV-41347](https://jira.mariadb.org/browse/MDEV-41347) | [REPORT.md](bugs/mariadb/20261007-nullsafe-equal-expression-unique-index-loses-rows/REPORT.md) | `mariadb:11.8.6` |

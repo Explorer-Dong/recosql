@@ -1,0 +1,43 @@
+name: evo-shqvel
+
+services:
+  crate:
+    image: ${CRATE_IMAGE:-crate:6.4.2}
+    container_name: evo-shqvel-crate
+    command:
+      - crate
+      - -Cdiscovery.type=single-node
+      - -Cnetwork.host=0.0.0.0
+      - -Cpsql.enabled=true
+    ports:
+      - "10003:4200"
+      - "10004:5432"
+    environment:
+      CRATE_HEAP_SIZE: ${CRATE_HEAP_SIZE:-2g}
+
+  cockroachdb:
+    image: ${COCKROACH_IMAGE:-cockroachdb/cockroach:v25.4.14}
+    container_name: evo-shqvel-cockroachdb
+    command:
+      - start-single-node
+      - --insecure
+      - --max-offset=1s
+    ports:
+      - "10011:26257"
+      - "10012:8080"
+
+  tidb:
+    image: ${TIDB_IMAGE:-pingcap/tidb:v8.5.7}
+    container_name: evo-shqvel-tidb
+    ports:
+      - "10013:4000"
+      - "10014:10080"
+
+  monetdb:
+    image: ${MONETDB_IMAGE:-monetdb/monetdb:Dec2025-SP3}
+    container_name: evo-shqvel-monetdb
+    environment:
+      MDB_CREATE_DBS: monetdb
+      MDB_DB_ADMIN_PASS: monetdb
+    ports:
+      - "10021:50000"

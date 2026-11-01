@@ -1,0 +1,17 @@
+name: replay-20260929-alter-date-timestamp-corruption
+services:
+  db:
+    image: monetdb/monetdb:Dec2025-SP3
+    environment:
+      MDB_CREATE_DBS: monetdb
+      MDB_DB_ADMIN_PASS: monetdb
+    mem_limit: 1g
+  repro:
+    image: monetdb/monetdb:Dec2025-SP3
+    depends_on: [db]
+    volumes:
+      - .:/case:ro
+      - ./monetdb-replay.sh:/replay.sh:ro
+    environment:
+      SQL_FILES: ${SQL_FILES:-minimal.sql}
+    entrypoint: ["/bin/sh", "/replay.sh"]

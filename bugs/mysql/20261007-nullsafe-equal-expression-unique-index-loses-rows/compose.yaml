@@ -1,0 +1,25 @@
+name: replay-20261007-nullsafe-equal-expression-unique-index-loses-rows
+services:
+  db:
+    image: mysql:8.0.45
+    environment:
+      MYSQL_ROOT_PASSWORD: local-repro-only
+      MYSQL_DATABASE: test
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --silent --host=localhost --user=root"]
+      interval: 2s
+      timeout: 2s
+      retries: 90
+  repro:
+    image: mysql:8.0.45
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/case:ro
+      - ./mysql-replay.sh:/replay.sh:ro
+    environment:
+      MYSQL_PWD: local-repro-only
+      MYSQL_DATABASE: test
+      SQL_FILES: ${SQL_FILES:-minimal.sql}
+    entrypoint: ["/bin/sh", "/replay.sh"]

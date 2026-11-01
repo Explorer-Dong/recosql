@@ -1,0 +1,11 @@
+artifacts
+assets
+bugs/**
+!bugs/
+!bugs/**/
+!bugs/**/REPORT.md
+!bugs/**/*.sql
+!bugs/**/compose.yaml
+!bugs/**/*-replay.sh
+.env
+AGENTS.md

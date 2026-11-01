@@ -1,0 +1,85 @@
+DuckDB:
+  clause:
+    CREATE_INDEX:
+      - https://duckdb.org/docs/stable/sql/statements/create_index
+    CREATE_TABLE:
+      - https://duckdb.org/docs/stable/sql/statements/create_table
+    overview:
+      - https://duckdb.org/docs/stable/sql/query_syntax/select
+  command:
+    overview:
+      - https://duckdb.org/docs/stable/sql/statements/overview
+  datatype:
+    overview:
+      - https://duckdb.org/docs/stable/sql/data_types/overview
+  function:
+    overview:
+      - https://duckdb.org/docs/stable/sql/functions/overview
+CrateDB:
+  clause:
+    CREATE_INDEX:
+      - https://cratedb.com/docs/crate/reference/en/latest/general/ddl/fulltext-indices.html
+    CREATE_TABLE:
+      - https://cratedb.com/docs/crate/reference/en/latest/sql/statements/create-table.html
+    overview:
+      - https://cratedb.com/docs/crate/reference/en/latest/general/ddl/index.html
+  command:
+    overview:
+      - https://cratedb.com/docs/crate/reference/en/latest/sql/index.html
+  datatype:
+    overview:
+      - https://cratedb.com/docs/crate/reference/en/latest/general/ddl/data-types.html
+  function:
+    overview:
+      - https://cratedb.com/docs/crate/reference/en/latest/general/builtins/index.html
+CockroachDB:
+  clause:
+    CREATE_INDEX:
+      - https://www.cockroachlabs.com/docs/stable/create-index
+    CREATE_TABLE:
+      - https://www.cockroachlabs.com/docs/stable/create-table
+    overview:
+      - https://www.cockroachlabs.com/docs/stable/sql-grammar
+  command:
+    overview:
+      - https://www.cockroachlabs.com/docs/stable/sql-statements
+  datatype:
+    overview:
+      - https://docs.cockroachlabs.com/docs/stable/data-types
+  function:
+    overview:
+      - https://www.cockroachlabs.com/docs/stable/functions-and-operators
+TiDB:
+  clause:
+    CREATE_INDEX:
+      - https://docs.pingcap.com/tidb/stable/sql-statement-create-index/
+    CREATE_TABLE:
+      - https://docs.pingcap.com/tidb/stable/sql-statement-create-table/
+    overview:
+      - https://docs.pingcap.com/tidb/stable/sql-statement-overview/
+  command:
+    overview:
+      - https://docs.pingcap.com/tidb/stable/sql-statement-overview/
+  datatype:
+    overview:
+      - https://docs.pingcap.com/tidb/stable/data-type-overview/
+  function:
+    overview:
+      - https://docs.pingcap.com/tidb/stable/functions-and-operators-overview/
+MonetDB:
+  clause:
+    CREATE_INDEX:
+      - https://www.monetdb.org/documentation/user-guide/sql-manual/data-definition/index-definitions/
+    CREATE_TABLE:
+      - https://www.monetdb.org/documentation/user-guide/sql-manual/data-definition/table-definition/
+    overview:
+      - https://www.monetdb.org/documentation/user-guide/sql-manual/data-definition/
+  command:
+    overview:
+      - https://www.monetdb.org/documentation/user-guide/sql-manual/data-manipulation/
+  datatype:
+    overview:
+      - https://www.monetdb.org/documentation/user-guide/sql-manual/data-types/base-types/
+  function:
+    overview:
+      - https://www.monetdb.org/documentation/user-guide/sql-functions/

@@ -1,0 +1,16 @@
+name: replay-monetdb-7981
+services:
+  db:
+    image: monetdb/monetdb:Dec2025-SP3
+    environment:
+      MDB_CREATE_DBS: monetdb
+      MDB_DB_ADMIN_PASS: monetdb
+  repro:
+    image: monetdb/monetdb:Dec2025-SP3
+    depends_on: [db]
+    volumes:
+      - .:/case:ro
+      - ./monetdb-replay.sh:/replay.sh:ro
+    environment:
+      SQL_FILES: ${SQL_FILES:-minimal.sql}
+    entrypoint: ["/bin/sh", "/replay.sh"]

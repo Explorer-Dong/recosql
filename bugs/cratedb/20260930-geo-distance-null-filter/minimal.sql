@@ -1,0 +1,7 @@
+CREATE TABLE t(id INTEGER PRIMARY KEY, p GEO_POINT) WITH (number_of_replicas = 0);
+INSERT INTO t(id,p) VALUES (9,NULL);
+REFRESH TABLE t;
+SELECT id,p,distance(p,'POINT (0 0)'::GEO_POINT) AS d,distance(p,'POINT (0 0)'::GEO_POINT)>=120000 AS ge FROM t;
+SELECT id FROM t WHERE distance(p,'POINT (0 0)'::GEO_POINT)>=120000;
+SELECT id FROM t WHERE (distance(p,'POINT (0 0)'::GEO_POINT)>=120000) IS TRUE;
+SELECT id FROM t WHERE distance(p,'POINT (0 0)'::GEO_POINT) IS NULL;

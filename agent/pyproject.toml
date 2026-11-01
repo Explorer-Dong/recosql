@@ -1,0 +1,52 @@
+[project]
+name = "agent"
+version = "0.1.0"
+description = "A small FAMA-style SQL construction agent driven by Codex CLI and MCP"
+readme = "README.md"
+authors = [
+    { name = "Vincent", email = "explorer-dong@foxmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.9,<2",
+    "pglast>=6,<7",
+    "psycopg[binary]>=3.2,<4",
+    "pymonetdb>=1.8,<2",
+    "pymysql>=1.1,<2",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+fama = "agent.cli:main"
+fama-mcp = "agent.server:main"
+
+[project.optional-dependencies]
+browser = [
+    "crawl4ai>=0.7,<1",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# Run workspaces under output/ archive third-party sources; they are evidence, not project code.
+extend-exclude = ["output", "runtime"]
+
+[tool.ty.src]
+exclude = ["output", "runtime"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ty.environment]
+python-version = "3.12"
+root = ["./src"]
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.0",
+    "ty>=0.0.86",
+]

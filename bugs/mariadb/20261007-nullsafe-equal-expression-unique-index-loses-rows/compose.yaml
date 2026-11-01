@@ -1,0 +1,18 @@
+name: replay-mariadb-41347
+services:
+  db:
+    image: mariadb:11.8.6
+    environment:
+      MARIADB_ROOT_PASSWORD: local-repro-only
+      MARIADB_DATABASE: test
+  repro:
+    image: mariadb:11.8.6
+    depends_on: [db]
+    volumes:
+      - .:/case:ro
+      - ./mariadb-replay.sh:/replay.sh:ro
+    environment:
+      MYSQL_PWD: local-repro-only
+      MYSQL_DATABASE: test
+      SQL_FILES: ${SQL_FILES:-minimal.sql}
+    entrypoint: ["/bin/sh", "/replay.sh"]

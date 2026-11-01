@@ -1,0 +1,7 @@
+name: replay-duckdb-24199
+services:
+  repro:
+    image: duckdb/duckdb:1.5.5
+    volumes:
+      - .:/case:ro
+    command: ["/duckdb", "-csv", "-c", ".read /case/${SQL_FILE:-minimal.sql}"]
