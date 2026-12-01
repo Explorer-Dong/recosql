@@ -1,4 +1,4 @@
-"""Logged FAMA actions with validation before template admission."""
+"""Logged RecoSQL actions with validation before template admission."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def _call(name: str, arguments: dict[str, Any], operation: Callable[[RunStore, i
     store = get_store()
     action = store.take_action(name)
     if action is None:
-        result = {"error": "The FAMA 32-action budget is exhausted.", "stop": True}
+        result = {"error": "The RecoSQL 32-action budget is exhausted.", "stop": True}
     else:
         try:
             result = operation(store, action)
@@ -40,7 +40,7 @@ async def _call_async(
     store = get_store()
     action = store.take_action(name)
     if action is None:
-        result = {"error": "The FAMA 32-action budget is exhausted.", "stop": True}
+        result = {"error": "The RecoSQL 32-action budget is exhausted.", "stop": True}
     else:
         try:
             result = await operation(store, action)
@@ -54,7 +54,7 @@ def search_tool(
     query: str, official_domains: list[str] | None = None, version_hint: str | None = None
 ) -> dict[str, Any]:
     def operation(store: RunStore, _action: int) -> dict[str, Any]:
-        result = search(query, official_domains, version_hint, env_bool("FAMA_DEMO"))
+        result = search(query, official_domains, version_hint, env_bool("RECOSQL_DEMO"))
         for item in result.get("items", []):
             if item.get("url"):
                 store.save_json(f"sources/search-{_digest(item['url'])}.json", item)
@@ -72,7 +72,7 @@ async def read_tool(url: str, offset: int = 0, max_chars: int = 24000) -> dict[s
         if metadata:
             content = (store.root / "sources" / f"{metadata['content_hash']}.md").read_text(encoding="utf-8")
             return page_portion(url, content, offset, max_chars, metadata["browser_status"])
-        result = await read_page(url, offset, max_chars, env_bool("FAMA_DEMO"))
+        result = await read_page(url, offset, max_chars, env_bool("RECOSQL_DEMO"))
         content = result.pop("_full_markdown", None)
         if content is not None:
             source_dir = store.root / "sources"
@@ -281,7 +281,12 @@ def _combine(store: RunStore, arguments: dict[str, Any]) -> dict[str, Any]:
         }
     normalized = {**arguments, "resolved_sql": resolved, "testing": actual_testing}
     signature = hashlib.sha256(json.dumps(normalized, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
-    template = {"template_id": f"fama-{signature}", "signature": signature, **normalized, "validation": validation}
+    template = {
+        "template_id": f"recosql-{signature}",
+        "signature": signature,
+        **normalized,
+        "validation": validation,
+    }
     deduplicated = False
 
     def admit(bank: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -289,9 +294,9 @@ def _combine(store: RunStore, arguments: dict[str, Any]) -> dict[str, Any]:
         deduplicated = any(item["signature"] == signature for item in bank)
         if not deduplicated:
             bank.append(template)
-        sqlancer_dir = os.getenv("FAMA_SQLANCER_DIR")
+        sqlancer_dir = os.getenv("RECOSQL_SQLANCER_DIR")
         if sqlancer_dir:
-            RunStore(Path(sqlancer_dir)).save_json("fama-template-bank.json", bank)
+            RunStore(Path(sqlancer_dir)).save_json("recosql-template-bank.json", bank)
         return bank
 
     bank = store.update_json("bank.json", admit, [])

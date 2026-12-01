@@ -29,7 +29,7 @@ class SqlExecutionError(RuntimeError):
 
 
 def execute_postgres(sql_sequence: list[str], image: str, timeout_seconds: int = 60) -> dict[str, Any]:
-    container = f"fama-probe-{uuid.uuid4().hex[:12]}"
+    container = f"recosql-probe-{uuid.uuid4().hex[:12]}"
     started = time.monotonic()
     deadline = started + timeout_seconds
     report: dict[str, Any] = {"statements": [], "image": image, "container_id": container}
@@ -139,7 +139,7 @@ def _run_engine_tlp_tests(tests: list[dict[str, Any]], dbms: str, image: str, ti
                 istest = actual
             else:
                 istest = {
-                    truth: f"SELECT * FROM ({base_query}) AS _fama_rows WHERE ({predicate}) IS {truth.upper()}"
+                    truth: f"SELECT * FROM ({base_query}) AS _recosql_rows WHERE ({predicate}) IS {truth.upper()}"
                     for truth in ("true", "false", "unknown")
                 }
             session.begin_snapshot()
@@ -168,7 +168,7 @@ def _cross_form_verdict(
     """Execute the IS-test partitions and SQLancer's canonical partitions over one relation."""
     branch_errors: dict[str, str] = {}
     bags: dict[str, dict[str, Counter[str]]] = {"istest": {}, "canonical": {}}
-    original = session.execute(f"SELECT * FROM ({base_query}) AS _fama_rows", translate_branches=False)
+    original = session.execute(f"SELECT * FROM ({base_query}) AS _recosql_rows", translate_branches=False)
     forms = {"istest": istest, "canonical": canonical_queries(base_query, predicate)}
     for form, branches in forms.items():
         for truth in ("true", "false", "unknown"):
@@ -189,7 +189,7 @@ def _tlp_report_error(report: dict[str, Any]) -> str | None:
 
 def _run_postgres_tlp_tests(tests: list[dict[str, Any]], image: str, timeout_seconds: int = 120) -> dict[str, Any]:
     """Test actual partitions for all cases on one database, with a stable snapshot per case."""
-    container = f"fama-test-{uuid.uuid4().hex[:12]}"
+    container = f"recosql-test-{uuid.uuid4().hex[:12]}"
     started = time.monotonic()
     deadline = started + timeout_seconds
     report: dict[str, Any] = {"passed": False, "oracle": "TLP", "cases": [], "image": image}
@@ -207,7 +207,7 @@ def _run_postgres_tlp_tests(tests: list[dict[str, Any]], image: str, timeout_sec
             predicate = str(test.get("predicate", "")).strip()
             if not predicate:
                 raise ValueError("predicate is required.")
-            relation = f"({base_query}) AS _fama_rows"
+            relation = f"({base_query}) AS _recosql_rows"
             actual = test.get("partition_queries")
             if actual is not None:
                 if not isinstance(actual, dict) or set(actual) != {"true", "false", "unknown"}:
@@ -215,13 +215,14 @@ def _run_postgres_tlp_tests(tests: list[dict[str, Any]], image: str, timeout_sec
                 for query in actual.values():
                     select(query)
                 partitions = {
-                    truth: f"SELECT row_to_json(_fama_rows)::text FROM ({query}) AS _fama_rows"
+                    truth: f"SELECT row_to_json(_recosql_rows)::text FROM ({query}) AS _recosql_rows"
                     for truth, query in actual.items()
                 }
             else:
                 partitions = {
                     truth: (
-                        f"SELECT row_to_json(_fama_rows)::text FROM {relation} WHERE ({predicate}) IS {truth.upper()}"
+                        f"SELECT row_to_json(_recosql_rows)::text FROM {relation} "
+                        f"WHERE ({predicate}) IS {truth.upper()}"
                     )
                     for truth in ("true", "false", "unknown")
                 }
@@ -229,10 +230,10 @@ def _run_postgres_tlp_tests(tests: list[dict[str, Any]], image: str, timeout_sec
                 sequence.extend(setup_statements(sql))
             sequence.append("BEGIN ISOLATION LEVEL REPEATABLE READ")
             offsets.append(len(sequence))
-            sequence.append(f"SELECT row_to_json(_fama_rows)::text FROM {relation}")
+            sequence.append(f"SELECT row_to_json(_recosql_rows)::text FROM {relation}")
             sequence.extend(partitions[truth] for truth in ("true", "false", "unknown"))
             sequence.extend(
-                f"SELECT row_to_json(_fama_rows)::text FROM ({query}) AS _fama_rows"
+                f"SELECT row_to_json(_recosql_rows)::text FROM ({query}) AS _recosql_rows"
                 for query in canonical_queries(base_query, predicate).values()
             )
             sequence.append("COMMIT")
@@ -278,10 +279,14 @@ def _start_postgres(container: str, image: str, timeout: float) -> dict[str, Any
             "--name",
             container,
             "--env",
-            "POSTGRES_PASSWORD=fama-local",
+            "POSTGRES_PASSWORD=recosql-local",
             "--env",
-            "POSTGRES_DB=fama",
-            *(["--label", f"fama.run_id={Path(os.environ['FAMA_RUN_DIR']).name}"] if os.getenv("FAMA_RUN_DIR") else []),
+            "POSTGRES_DB=recosql",
+            *(
+                ["--label", f"recosql.run_id={Path(os.environ['RECOSQL_RUN_DIR']).name}"]
+                if os.getenv("RECOSQL_RUN_DIR")
+                else []
+            ),
             image,
         ],
         timeout,
@@ -290,7 +295,7 @@ def _start_postgres(container: str, image: str, timeout: float) -> dict[str, Any
     return {
         "readiness_time_seconds": round(time.monotonic() - started, 3),
         "engine_version": _docker(
-            ["exec", container, "psql", "-X", "-At", "-U", "postgres", "-d", "fama", "-c", "SHOW server_version"],
+            ["exec", container, "psql", "-X", "-At", "-U", "postgres", "-d", "recosql", "-c", "SHOW server_version"],
             _remaining(deadline),
         ).stdout.strip(),
         "image_digest": _docker(
@@ -315,7 +320,7 @@ def _cleanup(container: str) -> dict[str, Any]:
 def cleanup_run_containers(run_id: str) -> dict[str, Any]:
     """Remove only this run's labelled probes if an interrupted MCP process could not clean up."""
     try:
-        result = _docker(["ps", "-aq", "--filter", f"label=fama.run_id={run_id}"], 15)
+        result = _docker(["ps", "-aq", "--filter", f"label=recosql.run_id={run_id}"], 15)
         containers = result.stdout.split()
         if containers:
             _docker(["rm", "--force", *containers], 15)
@@ -336,7 +341,7 @@ def _wait_postgres(container: str, timeout: float) -> None:
     while time.monotonic() < deadline:
         remaining = deadline - time.monotonic()
         result = subprocess.run(
-            ["docker", "exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "fama"],
+            ["docker", "exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "recosql"],
             capture_output=True,
             text=True,
             timeout=min(5, remaining),
@@ -350,7 +355,7 @@ def _wait_postgres(container: str, timeout: float) -> None:
 
 def _psql_sequence(container: str, sql_sequence: list[str], timeout: float) -> list[str]:
     """Use one connection, random framing markers, and CSV to retain tabs/newlines in cells."""
-    prefix = f"__FAMA_{uuid.uuid4().hex}_"
+    prefix = f"__RECOSQL_{uuid.uuid4().hex}_"
     markers = [f"{prefix}{index}__" for index in range(len(sql_sequence))]
     script: list[str] = [f"SET statement_timeout = {max(1, int(timeout * 1000))};"]
     for marker, sql in zip(markers, sql_sequence, strict=True):
@@ -376,7 +381,7 @@ def _psql_sequence(container: str, sql_sequence: list[str], timeout: float) -> l
                 "-U",
                 "postgres",
                 "-d",
-                "fama",
+                "recosql",
             ],
             input="\n".join(script) + "\n",
             capture_output=True,

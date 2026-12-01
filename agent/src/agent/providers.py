@@ -1,4 +1,4 @@
-"""Search and page-reading providers used by the FAMA MCP tools."""
+"""Search and page-reading providers used by the RecoSQL MCP tools."""
 
 from __future__ import annotations
 
@@ -208,7 +208,7 @@ async def _crawl4ai(url: str) -> str:
 def _read_static(url: str) -> str:
     if urlparse(url).scheme not in {"http", "https"}:
         raise ValueError("Only HTTP(S) pages can be read")
-    request = Request(url, headers={"User-Agent": "FAMA research agent"})
+    request = Request(url, headers={"User-Agent": "RecoSQL research agent"})
     with urlopen(request, timeout=45) as response:
         body = response.read(5_000_000)
         charset = response.headers.get_content_charset() or "utf-8"

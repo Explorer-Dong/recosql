@@ -1,4 +1,4 @@
-"""Run a bounded, long-duration TLP campaign using an admitted FAMA generator."""
+"""Run a bounded, long-duration TLP campaign using an admitted RecoSQL generator."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from agent.oracle import (
 from agent.sql import GeneratedCase, generated_cases, setup_relation_names, setup_relation_parts, setup_statements
 from agent.store import RunStore
 
-GENERATOR_SOURCE = Path("src/sqlancer/general/fama/FamaSqlGenerator.java")
+GENERATOR_SOURCE = Path("src/sqlancer/general/recosql/RecoSqlGenerator.java")
 QUALIFIED_IMAGE_DIGESTS = {
     "cratedb": "sha256:6d05c1bbfe413f438b276703a37954ccb2a24abed1edbfbb7ce0defbef6d3a4d",
     "cockroachdb": "sha256:c0d1b548bbc48149e3a62b29a6fbde7a8fd38092ddfbee009580adb33a84336e",
@@ -78,7 +78,7 @@ def run_generator_campaign(
         source = workspace / GENERATOR_SOURCE
         if not (workspace / "target/sqlancer-2.0.0.jar").is_file() or not source.is_file():
             raise FileNotFoundError(
-                f"The successful Agent run {path.name} must contain the built JAR and FAMA SQL generator."
+                f"The successful Agent run {path.name} must contain the built JAR and RecoSQL SQL generator."
             )
         workspaces.append((workspace, source, hashlib.sha256(source.read_bytes()).hexdigest()))
     primary_run, primary_source, primary_hash = agent_runs[0], workspaces[0][1], workspaces[0][2]
@@ -119,8 +119,8 @@ def run_generator_campaign(
     state = CampaignState()
     batch_index = 0
     seen_relations: set[str] = set()
-    previous_run_dir = os.environ.get("FAMA_RUN_DIR")
-    os.environ["FAMA_RUN_DIR"] = str(primary_run)
+    previous_run_dir = os.environ.get("RECOSQL_RUN_DIR")
+    os.environ["RECOSQL_RUN_DIR"] = str(primary_run)
     status = "completed"
     error: str | None = None
     session: EngineSession | None = None
@@ -153,7 +153,7 @@ def run_generator_campaign(
                 "java",
                 "-cp",
                 "target/sqlancer-2.0.0.jar",
-                "sqlancer.general.fama.FamaSqlGenerator",
+                "sqlancer.general.recosql.RecoSqlGenerator",
                 "--count",
                 str(batch_size),
                 "--seed",
@@ -302,9 +302,9 @@ def run_generator_campaign(
             session.__exit__(None, None, None)
         orphan_cleanup = cleanup_run_containers(primary_run.name)
         if previous_run_dir is None:
-            os.environ.pop("FAMA_RUN_DIR", None)
+            os.environ.pop("RECOSQL_RUN_DIR", None)
         else:
-            os.environ["FAMA_RUN_DIR"] = previous_run_dir
+            os.environ["RECOSQL_RUN_DIR"] = previous_run_dir
 
     result = {
         **manifest,
@@ -591,7 +591,7 @@ def _evaluate(session: EngineSession, case: GeneratedCase, accepted: set[str] | 
     """Execute the original relation and both partition forms, tolerating unsupported branches."""
     branch_errors: dict[str, str] = {}
     bags: dict[str, dict[str, Counter[str]]] = {}
-    original_rows = session.execute(f"SELECT * FROM ({case.base_query}) AS _fama_rows", translate_branches=False)
+    original_rows = session.execute(f"SELECT * FROM ({case.base_query}) AS _recosql_rows", translate_branches=False)
     for form, truth, sql in _ordered_branches(case, accepted):
         bags.setdefault(form, {})
         try:
@@ -658,7 +658,7 @@ def _run_duckdb_batch(
     session: EngineSession, cases: list[GeneratedCase], accepted: set[str] | None = None
 ) -> list[dict[str, Any]]:
     """Execute isolated DuckDB cases through one CLI container invocation."""
-    prefix = f"__FAMA_{uuid.uuid4().hex}_"
+    prefix = f"__RECOSQL_{uuid.uuid4().hex}_"
     branch_count = len(_ordered_branches(cases[0], accepted))
     script: list[str] = []
     boundaries: dict[str, tuple[int, str]] = {}
@@ -671,7 +671,7 @@ def _run_duckdb_batch(
         script.append(f"SELECT '{start_marker}', epoch_us(now());")
         script.extend(f"{statement.rstrip().removesuffix(';')};" for statement in case.setup_sql)
         queries = [
-            f"SELECT * FROM ({case.base_query}) AS _fama_rows",
+            f"SELECT * FROM ({case.base_query}) AS _recosql_rows",
             *(sql for _form, _truth, sql in _ordered_branches(case, accepted)),
         ]
         for query_index, query in enumerate(queries):
@@ -860,7 +860,7 @@ def _error_signature(text: str) -> str:
     normalized = re.sub(r"0x[0-9a-fA-F]+", "ADDR", normalized)
     # Generated relation names mix a random alphabetic suffix with a case index, so digits alone
     # leave one signature per case and defeat both deduplication and the stall policy.
-    normalized = re.sub(r"fama_[A-Za-z0-9_]+", "fama_RELATION", normalized)
+    normalized = re.sub(r"recosql_[A-Za-z0-9_]+", "recosql_RELATION", normalized)
     return re.sub(r"\s+", " ", normalized).strip()[:240]
 
 

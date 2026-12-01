@@ -1,4 +1,4 @@
-"""Run FAMA in an isolated SQLancer++ copy through the pinned Codex CLI."""
+"""Run RecoSQL in an isolated SQLancer++ copy through the pinned Codex CLI."""
 
 from __future__ import annotations
 
@@ -27,15 +27,15 @@ from agent.sessions import run_captured, run_codex
 from agent.store import RunStore
 from agent.validation import validate_generated_sql
 
-GENERATOR_SOURCE = Path("src/sqlancer/general/fama/FamaSqlGenerator.java")
+GENERATOR_SOURCE = Path("src/sqlancer/general/recosql/RecoSqlGenerator.java")
 SMOKE_SETUP = [
-    "DROP TABLE IF EXISTS fama_events",
-    "CREATE TABLE fama_events (id INTEGER, amount INTEGER)",
-    "INSERT INTO fama_events VALUES (1, 25), (2, 45), (0, 30), (NULL, 10)",
+    "DROP TABLE IF EXISTS recosql_events",
+    "CREATE TABLE recosql_events (id INTEGER, amount INTEGER)",
+    "INSERT INTO recosql_events VALUES (1, 25), (2, 45), (0, 30), (NULL, 10)",
 ]
 SMOKE_BASE_QUERY = (
     "SELECT id, SUM(CAST(amount AS DECIMAL(20, 0))) OVER "
-    "(ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM fama_events"
+    "(ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM recosql_events"
 )
 SMOKE_PREDICATE = "id > 0"
 IGNORED_COPY_ITEMS = {
@@ -252,11 +252,11 @@ def _complete_run(
     environment = _codex_environment()
     environment.update(
         {
-            "FAMA_DEMO": "1" if demo else "0",
-            "FAMA_RUN_DIR": str(output_dir),
-            "FAMA_DBMS": selected_dbms,
-            "FAMA_DB_IMAGE": selected_image,
-            "FAMA_SQLANCER_DIR": str(workspace),
+            "RECOSQL_DEMO": "1" if demo else "0",
+            "RECOSQL_RUN_DIR": str(output_dir),
+            "RECOSQL_DBMS": selected_dbms,
+            "RECOSQL_DB_IMAGE": selected_image,
+            "RECOSQL_SQLANCER_DIR": str(workspace),
         }
     )
     result = run_codex(
@@ -358,7 +358,7 @@ def _complete_run(
     if not all(checks.values()):
         stderr_tail = _tail(output_dir / "codex-stderr.log")
         raise RuntimeError(
-            f"FAMA run did not pass: {json.dumps(checks, ensure_ascii=False)}. "
+            f"RecoSQL run did not pass: {json.dumps(checks, ensure_ascii=False)}. "
             f"See {output_dir}; last Codex stderr lines: {stderr_tail}"
         )
     return output_dir
@@ -436,17 +436,17 @@ def _check_runtime() -> dict[str, Any]:
 
 
 def _codex_command(project_dir: Path, run_dir: Path, workspace: Path, schema_path: Path) -> list[str]:
-    mcp_args = ["run", "--project", str(project_dir), "fama-mcp"]
-    env_vars = ["FAMA_DEMO", "FAMA_RUN_DIR", "FAMA_DBMS", "FAMA_DB_IMAGE", "FAMA_SQLANCER_DIR"]
+    mcp_args = ["run", "--project", str(project_dir), "recosql-mcp"]
+    env_vars = ["RECOSQL_DEMO", "RECOSQL_RUN_DIR", "RECOSQL_DBMS", "RECOSQL_DB_IMAGE", "RECOSQL_SQLANCER_DIR"]
     config = [
-        f'mcp_servers.fama.command="{shutil.which("uv") or "uv"}"',
-        f"mcp_servers.fama.args={json.dumps(mcp_args)}",
-        f"mcp_servers.fama.cwd={json.dumps(str(project_dir))}",
-        f"mcp_servers.fama.env_vars={json.dumps(env_vars)}",
-        "mcp_servers.fama.startup_timeout_sec=60",
-        "mcp_servers.fama.tool_timeout_sec=180",
-        'mcp_servers.fama.default_tools_approval_mode="approve"',
-        "mcp_servers.fama.enabled=true",
+        f'mcp_servers.recosql.command="{shutil.which("uv") or "uv"}"',
+        f"mcp_servers.recosql.args={json.dumps(mcp_args)}",
+        f"mcp_servers.recosql.cwd={json.dumps(str(project_dir))}",
+        f"mcp_servers.recosql.env_vars={json.dumps(env_vars)}",
+        "mcp_servers.recosql.startup_timeout_sec=60",
+        "mcp_servers.recosql.tool_timeout_sec=180",
+        'mcp_servers.recosql.default_tools_approval_mode="approve"',
+        "mcp_servers.recosql.enabled=true",
         f'model_reasoning_effort="{CODEX_REASONING_EFFORT}"',
     ]
     command = [
@@ -491,8 +491,8 @@ def _task_prompt(demo: bool, dbms: str, image: str, task: str | None) -> str:
 Do not edit the root checkout. Use MCP for web evidence, DBMS probes, folding, and template admission.
 Use shell only to inspect, build, and run code inside this copied SQLancer++ workspace.
 
-In addition to the admitted FAMA template, deliver a runnable SQL generator in this workspace:
-- Add src/sqlancer/general/fama/FamaSqlGenerator.java in package sqlancer.general.fama.
+In addition to the admitted RecoSQL template, deliver a runnable SQL generator in this workspace:
+- Add src/sqlancer/general/recosql/RecoSqlGenerator.java in package sqlancer.general.recosql.
 - Make its main accept --count N, --seed N, and --output FILE; defaults are 10, 42, and stdout.
 - Generate concrete SQL instances from the admitted feature interaction and its random suppliers.
 - Keep generated cases deterministic for a fixed seed and valid for the requested DBMS.
@@ -511,7 +511,7 @@ In addition to the admitted FAMA template, deliver a runnable SQL generator in t
   returned by successful `read` calls.
 - Build with `mvn -q -Dmaven.test.skip=true -DskipTests package` and run the class from target/sqlancer-2.0.0.jar.
 - Write a non-empty SQL file and document the exact build/run command in
-  `fama-generator-README.md`. Do not claim compilation or SQL execution unless observed.
+  `recosql-generator-README.md`. Do not claim compilation or SQL execution unless observed.
 
 Your final JSON must include generator_path and generated_sql_path relative to this workspace/run.
 """
@@ -557,7 +557,7 @@ Do not ask the user to choose or supply them."""
 Explore the feature interaction described by this task. Use the admitted feature bank
 as the input to a reusable SQL generator extension."""
         )
-    return f"""You are FAMA, an autonomous SQL generator construction agent. Use the five MCP tools:
+    return f"""You are RecoSQL, an autonomous SQL generator construction agent. Use the five MCP tools:
 search, read, execute, fold, and combine. Keep provenance and execution status in the run output.
 
 {delivery}
@@ -617,7 +617,7 @@ def _build_and_run_generator(
         "java",
         "-cp",
         "target/sqlancer-2.0.0.jar",
-        "sqlancer.general.fama.FamaSqlGenerator",
+        "sqlancer.general.recosql.RecoSqlGenerator",
         "--count",
         "10",
         "--seed",
@@ -676,9 +676,9 @@ RUN_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PROJECT_DIR="${RUN_DIR}/sqlancer-plus-plus"
 cd "${PROJECT_DIR}"
 mvn -q -Dmaven.test.skip=true -DskipTests package
-java -cp target/sqlancer-2.0.0.jar sqlancer.general.fama.FamaSqlGenerator \\
-  --count "${FAMA_SQL_COUNT:-10}" --seed "${FAMA_SQL_SEED:-42}" \\
-  --output "${RUN_DIR}/generated-sql.sql"
+java -cp target/sqlancer-2.0.0.jar sqlancer.general.recosql.RecoSqlGenerator \\
+  --count "${{RECOSQL_SQL_COUNT:-10}}" --seed "${{RECOSQL_SQL_SEED:-42}}" \\
+  --output "${{RUN_DIR}}/generated-sql.sql"
 """,
         encoding="utf-8",
     )
@@ -686,7 +686,7 @@ java -cp target/sqlancer-2.0.0.jar sqlancer.general.fama.FamaSqlGenerator \\
     (generator_dir / "README.md").write_text(
         f"""# Generated SQL generator
 
-The runnable implementation is `src/sqlancer/general/fama/FamaSqlGenerator.java`.
+The runnable implementation is `src/sqlancer/general/recosql/RecoSqlGenerator.java`.
 The complete isolated SQLancer++ workspace is in `../sqlancer-plus-plus/`.
 Generated SQL from this run is in `../generated-sql.sql`.
 
@@ -702,7 +702,7 @@ Rebuild and regenerate the SQL with:
 ./run.sh
 ```
 
-Set `FAMA_SQL_COUNT` or `FAMA_SQL_SEED` to change the deterministic generation
+Set `RECOSQL_SQL_COUNT` or `RECOSQL_SQL_SEED` to change the deterministic generation
 count or seed. The output SQL file is replaced on each run.
 """,
         encoding="utf-8",
@@ -719,7 +719,7 @@ def _extract_react_messages(events_path: Path, messages_path: Path) -> None:
                 event = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if event.get("type") in {"item.completed", "fama.user_message"}:
+            if event.get("type") in {"item.completed", "recosql.user_message"}:
                 target.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 

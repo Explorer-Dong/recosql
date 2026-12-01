@@ -1,1 +1,1 @@
-"""FAMA SQL construction agent."""
+"""RecoSQL SQL construction agent."""

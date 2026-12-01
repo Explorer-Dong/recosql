@@ -1,7 +1,7 @@
 [project]
 name = "agent"
 version = "0.1.0"
-description = "A small FAMA-style SQL construction agent driven by Codex CLI and MCP"
+description = "A small RecoSQL-style SQL construction agent driven by Codex CLI and MCP"
 readme = "README.md"
 authors = [
     { name = "Vincent", email = "explorer-dong@foxmail.com" }
@@ -17,8 +17,8 @@ dependencies = [
 ]
 
 [project.scripts]
-fama = "agent.cli:main"
-fama-mcp = "agent.server:main"
+recosql = "agent.cli:main"
+recosql-mcp = "agent.server:main"
 
 [project.optional-dependencies]
 browser = [

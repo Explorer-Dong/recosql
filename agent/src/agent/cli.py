@@ -1,4 +1,4 @@
-"""Command-line entry point for FAMA runs."""
+"""Command-line entry point for RecoSQL runs."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ from agent.runner import run_agent, run_matrix
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="fama", description="Run the FAMA SQL construction agent.")
+    parser = argparse.ArgumentParser(prog="recosql", description="Run the RecoSQL SQL construction agent.")
     subparsers = parser.add_subparsers(dest="command", required=True)
-    run = subparsers.add_parser("run", help="run Codex CLI with the FAMA MCP tools")
+    run = subparsers.add_parser("run", help="run Codex CLI with the RecoSQL MCP tools")
     mode = run.add_mutually_exclusive_group()
     mode.add_argument("--task-file", type=Path, help="Markdown prompt for a research run")
     run.add_argument(
@@ -26,7 +26,7 @@ def main() -> None:
     mode.add_argument(
         "--smoke", action="store_true", help="run the complete local smoke task with fixture search/read providers"
     )
-    campaign = subparsers.add_parser("campaign", help="run repeated long-duration FAMA WHERE-TLP bug hunts")
+    campaign = subparsers.add_parser("campaign", help="run repeated long-duration RecoSQL WHERE-TLP bug hunts")
     campaign.add_argument("--task-file", type=Path, required=True, help="task prompt for each independent Agent run")
     target = campaign.add_mutually_exclusive_group()
     target.add_argument("--dbms", choices=sorted(DBMS_SPECS), help="run one paper-scope DBMS")
@@ -79,7 +79,7 @@ def main() -> None:
             else:
                 output = run_agent(project_dir, args.smoke, args.db_image, task, args.dbms)
     except Exception as exc:
-        print(f"FAMA failed: {exc}", file=sys.stderr)
+        print(f"RecoSQL failed: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
 
     print(json.dumps({"run_dir": str(output), "summary": str(output / "run.json")}, ensure_ascii=False))

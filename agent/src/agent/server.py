@@ -8,7 +8,7 @@ from mcp.server.fastmcp import FastMCP
 
 from agent.tools import combine_tool, execute_tool, fold_tool, read_tool, search_tool
 
-mcp = FastMCP("fama-sql-agent")
+mcp = FastMCP("recosql-sql-agent")
 
 
 @mcp.tool(

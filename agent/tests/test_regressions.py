@@ -85,11 +85,11 @@ class ToolTests(unittest.TestCase):
         self.env = patch.dict(
             os.environ,
             {
-                "FAMA_RUN_DIR": str(self.root),
-                "FAMA_DEMO": "1",
-                "FAMA_DBMS": "cratedb",
-                "FAMA_DB_IMAGE": "crate:6.4.2",
-                "FAMA_SQLANCER_DIR": str(self.root / "sqlancer"),
+                "RECOSQL_RUN_DIR": str(self.root),
+                "RECOSQL_DEMO": "1",
+                "RECOSQL_DBMS": "cratedb",
+                "RECOSQL_DB_IMAGE": "crate:6.4.2",
+                "RECOSQL_SQLANCER_DIR": str(self.root / "sqlancer"),
             },
         )
         self.env.start()
@@ -210,8 +210,8 @@ class ToolTests(unittest.TestCase):
 class SqlTests(unittest.TestCase):
     def test_setup_relation_names_include_created_tables(self) -> None:
         self.assertEqual(
-            setup_relation_names(["CREATE TABLE doc.fama_case_1 (id INTEGER)"]),
-            ["doc.fama_case_1"],
+            setup_relation_names(["CREATE TABLE doc.recosql_case_1 (id INTEGER)"]),
+            ["doc.recosql_case_1"],
         )
 
     def test_template_admission_requires_an_explicit_tlp_partition(self) -> None:
@@ -238,14 +238,14 @@ class SqlTests(unittest.TestCase):
 
     def test_cratedb_write_refresh_recognizes_qualified_targets(self) -> None:
         self.assertEqual(_crate_written_table('INSERT INTO doc."Event Log" (id) VALUES (1)'), 'doc."Event Log"')
-        self.assertEqual(_crate_written_table("UPDATE fama_events SET amount=1"), "fama_events")
-        self.assertEqual(_crate_written_table("DELETE FROM fama_events WHERE id=1"), "fama_events")
-        self.assertIsNone(_crate_written_table("SELECT * FROM fama_events"))
+        self.assertEqual(_crate_written_table("UPDATE recosql_events SET amount=1"), "recosql_events")
+        self.assertEqual(_crate_written_table("DELETE FROM recosql_events WHERE id=1"), "recosql_events")
+        self.assertIsNone(_crate_written_table("SELECT * FROM recosql_events"))
 
     def test_tidb_restores_mysql_decimal_type_name(self) -> None:
         self.assertEqual(
-            _dialect_sql("tidb", "SELECT CAST(amount AS numeric(20, 0)) FROM fama_events"),
-            "SELECT CAST(amount AS DECIMAL(20, 0)) FROM fama_events",
+            _dialect_sql("tidb", "SELECT CAST(amount AS numeric(20, 0)) FROM recosql_events"),
+            "SELECT CAST(amount AS DECIMAL(20, 0)) FROM recosql_events",
         )
 
     def test_generator_cannot_drop_admitted_feature_operations(self) -> None:
@@ -340,9 +340,9 @@ class OracleTests(unittest.TestCase):
         self.assertEqual(
             queries,
             {
-                "true": "SELECT * FROM (SELECT id FROM t) AS _fama_rows WHERE (id > 0)",
-                "false": "SELECT * FROM (SELECT id FROM t) AS _fama_rows WHERE NOT (id > 0)",
-                "unknown": "SELECT * FROM (SELECT id FROM t) AS _fama_rows WHERE (id > 0) IS NULL",
+                "true": "SELECT * FROM (SELECT id FROM t) AS _recosql_rows WHERE (id > 0)",
+                "false": "SELECT * FROM (SELECT id FROM t) AS _recosql_rows WHERE NOT (id > 0)",
+                "unknown": "SELECT * FROM (SELECT id FROM t) AS _recosql_rows WHERE (id > 0) IS NULL",
             },
         )
 
@@ -384,13 +384,13 @@ class OracleTests(unittest.TestCase):
 
     def test_error_signature_ignores_generated_relation_names(self) -> None:
         first = _error_signature(
-            "Failed to remove generated test tables: fama_sc29hz_c544: InternalError: job 1218006089370351"
+            "Failed to remove generated test tables: recosql_sc29hz_c544: InternalError: job 1218006089370351"
         )
         second = _error_signature(
-            "Failed to remove generated test tables: fama_sc29i0_c664: InternalError: job 1218006744747243"
+            "Failed to remove generated test tables: recosql_sc29i0_c664: InternalError: job 1218006744747243"
         )
         self.assertEqual(first, second)
-        self.assertIn("fama_RELATION", first)
+        self.assertIn("recosql_RELATION", first)
 
     def test_predicate_forms_avoid_boolean_test_on_dialects_that_lack_it(self) -> None:
         canonical_only = {"canonical_true", "canonical_false", "canonical_unknown"}
@@ -410,11 +410,11 @@ class OracleTests(unittest.TestCase):
         self.assertNotIn("STALE", branches["istest"].values())
         self.assertEqual(
             branches["istest"]["true"],
-            "SELECT * FROM (SELECT * FROM t) AS _fama_rows WHERE ((flag) AND TRUE) IS TRUE",
+            "SELECT * FROM (SELECT * FROM t) AS _recosql_rows WHERE ((flag) AND TRUE) IS TRUE",
         )
         self.assertEqual(
             branches["canonical"]["false"],
-            "SELECT * FROM (SELECT * FROM t) AS _fama_rows WHERE NOT ((flag) AND TRUE)",
+            "SELECT * FROM (SELECT * FROM t) AS _recosql_rows WHERE NOT ((flag) AND TRUE)",
         )
 
 
@@ -440,7 +440,7 @@ class AdmittedRunTests(unittest.TestCase):
     ) -> Path:
         agent_run = self.output / name
         workspace = agent_run / "sqlancer-plus-plus"
-        source = workspace / "src/sqlancer/general/fama/FamaSqlGenerator.java"
+        source = workspace / "src/sqlancer/general/recosql/RecoSqlGenerator.java"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text(generator, encoding="utf-8")
         if jar:
@@ -589,12 +589,12 @@ class RunnerTests(unittest.TestCase):
     def test_fold_starts_fresh_session_from_durable_state(self) -> None:
         script = """import json, os, sys, time
 from pathlib import Path
-root = Path(os.environ['FAMA_RUN_DIR'])
+root = Path(os.environ['RECOSQL_RUN_DIR'])
 prompt = sys.stdin.read()
 if not (root / 'checkpoint.json').exists():
     (root / 'checkpoint.json').write_text(json.dumps({'action': 1, 'working': {'next': 'finish'}}))
     (root / 'action-count.txt').write_text('1')
-    event = {'type':'item.completed', 'item':{'type':'mcp_tool_call','server':'fama','tool':'fold'}}
+    event = {'type':'item.completed', 'item':{'type':'mcp_tool_call','server':'recosql','tool':'fold'}}
     print(json.dumps(event), flush=True)
     time.sleep(60)
 else:
@@ -607,7 +607,7 @@ else:
             executable.write_text(script)
             result = run_codex(
                 [sys.executable, str(executable)],
-                {**os.environ, "FAMA_RUN_DIR": str(root)},
+                {**os.environ, "RECOSQL_RUN_DIR": str(root)},
                 root,
                 "task",
                 root,
@@ -617,7 +617,7 @@ else:
             sessions = json.loads((root / "react-sessions.json").read_text())
             self.assertEqual([session["status"] for session in sessions], ["folded", "completed"])
             events = [json.loads(line) for line in (root / "react-events.jsonl").read_text().splitlines()]
-            self.assertEqual(sum(event["type"] == "fama.user_message" for event in events), 2)
+            self.assertEqual(sum(event["type"] == "recosql.user_message" for event in events), 2)
 
     def test_build_timeout_terminates_child_process(self) -> None:
         script = (

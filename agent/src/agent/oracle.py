@@ -67,7 +67,7 @@ def branch_queries(base_query: str, predicate: str) -> dict[str, str]:
 
 
 def istest_query(base_query: str, predicate: str, truth: str) -> str:
-    return f"SELECT * FROM ({base_query}) AS _fama_rows WHERE ({predicate}) IS {truth.upper()}"
+    return f"SELECT * FROM ({base_query}) AS _recosql_rows WHERE ({predicate}) IS {truth.upper()}"
 
 
 def probe_forms(execute: Any) -> tuple[set[str], dict[str, str]]:
@@ -90,7 +90,7 @@ def probe_forms(execute: Any) -> tuple[set[str], dict[str, str]]:
 
 def canonical_queries(base_query: str, predicate: str) -> dict[str, str]:
     """Return SQLancer's canonical partition form for the same outer relation."""
-    relation = f"({base_query}) AS _fama_rows"
+    relation = f"({base_query}) AS _recosql_rows"
     guarded = f"({predicate})"
     return {
         "true": f"SELECT * FROM {relation} WHERE {guarded}",

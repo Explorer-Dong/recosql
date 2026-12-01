@@ -36,13 +36,13 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 
 def run_dir() -> Path:
-    path = Path(os.getenv("FAMA_RUN_DIR", "output/latest")).expanduser().resolve()
+    path = Path(os.getenv("RECOSQL_RUN_DIR", "output/latest")).expanduser().resolve()
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
 def normalize_dbms(value: str | None = None) -> str:
-    name = (value or os.getenv("FAMA_DBMS", DEFAULT_DBMS)).strip().lower()
+    name = (value or os.getenv("RECOSQL_DBMS", DEFAULT_DBMS)).strip().lower()
     name = DBMS_ALIASES.get(name, name)
     if name not in DBMS_SPECS and name not in EXTRA_DBMS:
         supported = ", ".join((*DBMS_SPECS, *sorted(EXTRA_DBMS)))
@@ -52,4 +52,4 @@ def normalize_dbms(value: str | None = None) -> str:
 
 def db_image(dbms: str | None = None) -> str:
     name = normalize_dbms(dbms)
-    return os.getenv("FAMA_DB_IMAGE", DBMS_SPECS[name].image)
+    return os.getenv("RECOSQL_DB_IMAGE", DBMS_SPECS[name].image)

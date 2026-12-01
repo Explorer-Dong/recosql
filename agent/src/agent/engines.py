@@ -1,4 +1,4 @@
-"""Isolated Docker adapters for the five DBMSs in the FAMA evaluation scope."""
+"""Isolated Docker adapters for the five DBMSs in the RecoSQL evaluation scope."""
 
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ from agent.config import normalize_dbms
 
 
 def _run_id_label() -> list[str]:
-    directory = os.getenv("FAMA_RUN_DIR")
-    return ["--label", f"fama.run_id={Path(directory).name}"] if directory else []
+    directory = os.getenv("RECOSQL_RUN_DIR")
+    return ["--label", f"recosql.run_id={Path(directory).name}"] if directory else []
 
 
 def _docker(args: list[str], timeout: float = 30) -> subprocess.CompletedProcess[str]:
@@ -47,7 +47,7 @@ class EngineSession(AbstractContextManager["EngineSession"]):
         self.dbms = normalize_dbms(dbms)
         self.image = image
         self.timeout = timeout
-        self.container = f"fama-{self.dbms}-{uuid.uuid4().hex[:10]}"
+        self.container = f"recosql-{self.dbms}-{uuid.uuid4().hex[:10]}"
         self.port: int | None = None
         self.connection: Any = None
         self.started = time.monotonic()
@@ -57,9 +57,9 @@ class EngineSession(AbstractContextManager["EngineSession"]):
 
     def __enter__(self) -> EngineSession:
         if self.dbms == "duckdb":
-            root = Path(os.getenv("FAMA_RUN_DIR", ".")).resolve() / "runtime" / self.container
+            root = Path(os.getenv("RECOSQL_RUN_DIR", ".")).resolve() / "runtime" / self.container
             root.mkdir(parents=True, exist_ok=True)
-            self.duckdb_path = root / "fama.duckdb"
+            self.duckdb_path = root / "recosql.duckdb"
             self._wait_ready()
             self.metadata = {
                 "container_id": None,
@@ -289,7 +289,7 @@ class EngineSession(AbstractContextManager["EngineSession"]):
                     f"{self.duckdb_path.parent}:/work",
                     self.image,
                     "/duckdb",
-                    "/work/fama.duckdb",
+                    "/work/recosql.duckdb",
                     "-csv",
                     "-noheader",
                     "-c",
@@ -329,7 +329,7 @@ class EngineSession(AbstractContextManager["EngineSession"]):
                 f"{self.duckdb_path.parent}:/work",
                 self.image,
                 "/duckdb",
-                "/work/fama.duckdb",
+                "/work/recosql.duckdb",
                 "-csv",
                 "-noheader",
             ],
@@ -374,7 +374,7 @@ class EngineSession(AbstractContextManager["EngineSession"]):
 def cleanup_run_containers(run_id: str) -> dict[str, Any]:
     """Remove only probes carrying this run's label."""
     try:
-        result = _docker(["ps", "-aq", "--filter", f"label=fama.run_id={run_id}"], 15)
+        result = _docker(["ps", "-aq", "--filter", f"label=recosql.run_id={run_id}"], 15)
         containers = result.stdout.split()
         if containers:
             _docker(["rm", "--force", *containers], 15)

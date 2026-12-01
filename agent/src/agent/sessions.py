@@ -61,7 +61,7 @@ def _completed_fold(event: dict[str, Any]) -> bool:
     return (
         event.get("type") == "item.completed"
         and item.get("type") == "mcp_tool_call"
-        and item.get("server") == "fama"
+        and item.get("server") == "recosql"
         and item.get("tool") == "fold"
         and not item.get("error")
     )
@@ -101,7 +101,8 @@ def run_codex(
             prompt_path.write_text(prompt, encoding="utf-8")
             stdout.write(
                 json.dumps(
-                    {"type": "fama.user_message", "session": number, "role": "user", "text": prompt}, ensure_ascii=False
+                    {"type": "recosql.user_message", "session": number, "role": "user", "text": prompt},
+                    ensure_ascii=False,
                 )
                 + "\n"
             )

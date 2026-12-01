@@ -1,6 +1,27 @@
-# FAMA
+# RecoSQL
 
-FAMA: Autonomous Agents for Feature Combination in DBMS Logic Testing.
+From Features to Interactions: Detecting Database Logic Bugs with an Autonomous Agent Based on Relational Complexity Reduction.
+
+## Run
+
+Requires Docker, `uv`, Node.js (`npx`), Java 11+, Maven, `git`, and Codex CLI login.
+
+```sh
+cd agent
+uv sync
+cp .env.example .env  # set SERPER_API_KEY and CRAWL4AI_TOKEN (not needed for --smoke)
+npx --yes @openai/codex@0.161.0 login
+docker compose -f docker-compose.crawl4ai.yml up -d
+
+# Smoke test (local fixtures)
+uv run recosql run --smoke --dbms duckdb
+
+# Full run or multi-hour campaign (--dbms: cratedb|cockroachdb|duckdb|monetdb|tidb, or --all)
+uv run recosql run --dbms cratedb --task-file <task.md>
+uv run recosql campaign --all --task-file <task.md> --hours 6 --repetitions 3
+```
+
+Artifacts and logs are saved under `agent/output/<run-id>/`. To replay an individual bug, run the self-contained Docker snippet in its linked `REPORT.md`.
 
 ## Bug list
 
@@ -25,7 +46,7 @@ FAMA: Autonomous Agents for Feature Combination in DBMS Logic Testing.
 | MonetDB | [issue#8035](https://github.com/MonetDB/MonetDB/issues/8035) | Bug; fixed in `11.55.10` and up | [REPORT.md](bugs/monetdb/20260929-alter-date-timestamp-corruption/REPORT.md) | `11.55.9 (Dec2025-SP4)` |
 | MonetDB | [issue#8036](https://github.com/MonetDB/MonetDB/issues/8036) | Bug; fixed in `11.55.10` and up | [REPORT.md](bugs/monetdb/20260930-alter-type-transaction-insert-loss/REPORT.md) | `11.55.9 (Dec2025-SP4)` |
 | MonetDB | [issue#8037](https://github.com/MonetDB/MonetDB/issues/8037) | Bug; fixed in `11.55.10` and up | [REPORT.md](bugs/monetdb/20260930-alter-varchar-decimal-scale/REPORT.md) | `11.55.9 (Dec2025-SP4)` |
-| MonetDB | [issue#8038](https://github.com/MonetDB/MonetDB/issues/8038) | Waiting | [REPORT.md](bugs/monetdb/20260930-double-literal-exact-integer/REPORT.md) | `11.55.9 (Dec2025-SP4)`, `11.55.10`, `56.0` |
+| MonetDB | [issue#8038](https://github.com/MonetDB/MonetDB/issues/8038) | Bug; fixed in `56.0` and up | [REPORT.md](bugs/monetdb/20260930-double-literal-exact-integer/REPORT.md) | `11.55.11 (Dec2025-SP5)` |
 | MonetDB | [issue#8040](https://github.com/MonetDB/MonetDB/issues/8040) | Bug; fixed in `11.55.7 (Dec2025-SP3)` and up | [REPORT.md](bugs/monetdb/20261007-constant-column-3vl-8040/REPORT.md) | `11.55.5 (Dec2025-SP2)` |
 | MonetDB | [issue#8041](https://github.com/MonetDB/MonetDB/issues/8041) | Bug; fixed in `11.55.7 (Dec2025-SP3)` and up | [REPORT.md](bugs/monetdb/20261007-not-and-or-where-rows-dropped-8041/REPORT.md) | `11.55.5 (Dec2025-SP2)` |
 | MonetDB | [issue#8042](https://github.com/MonetDB/MonetDB/issues/8042) | Bug; fixed in `11.55.10` and up | [REPORT.md](bugs/monetdb/20261007-selflike-not-orderby-no-resultset/REPORT.md) | `11.55.9 (Dec2025-SP4)` |
